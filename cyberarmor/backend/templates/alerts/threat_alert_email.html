@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberArmor Security Alert</title>
+<style>
+  body { margin: 0; padding: 0; background: #0a0d14; font-family: 'Segoe UI', Arial, sans-serif; color: #e2e8f0; }
+  .wrapper { max-width: 600px; margin: 0 auto; padding: 24px 16px; }
+  .header { background: #0f1420; border: 1px solid #1e2a3a; border-radius: 12px; padding: 24px; margin-bottom: 16px; text-align: center; }
+  .logo { font-size: 22px; font-weight: 700; color: #00d4ff; letter-spacing: 1px; }
+  .logo span { color: #64748b; font-size: 12px; display: block; margin-top: 4px; letter-spacing: 3px; }
+  .alert-card { background: #0f1420; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+  .severity-critical { border-left: 4px solid #ff4455; }
+  .severity-high     { border-left: 4px solid #ff8c42; }
+  .severity-medium   { border-left: 4px solid #ffaa00; }
+  .severity-low      { border-left: 4px solid #00d4ff; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-family: monospace; }
+  .badge-critical { background: rgba(255,68,85,0.15); color: #ff4455; border: 1px solid rgba(255,68,85,0.3); }
+  .badge-high { background: rgba(255,140,66,0.15); color: #ff8c42; border: 1px solid rgba(255,140,66,0.3); }
+  .badge-medium { background: rgba(255,170,0,0.15); color: #ffaa00; border: 1px solid rgba(255,170,0,0.3); }
+  .badge-low { background: rgba(0,212,255,0.15); color: #00d4ff; border: 1px solid rgba(0,212,255,0.3); }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: #ffffff; }
+  .meta { color: #64748b; font-size: 13px; margin-bottom: 20px; }
+  .detail-grid { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; font-size: 13px; }
+  .detail-label { color: #64748b; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; padding-top: 2px; }
+  .detail-value { color: #e2e8f0; font-family: 'Courier New', monospace; word-break: break-all; }
+  .action-box { background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.2); border-radius: 8px; padding: 16px; margin-top: 20px; }
+  .action-title { color: #00d4ff; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+  .action-text { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .footer { text-align: center; font-size: 11px; color: #334155; padding-top: 16px; }
+  .btn { display: inline-block; background: #00d4ff; color: #0a0d14; font-weight: 600; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-size: 13px; margin-top: 20px; }
+  hr { border: none; border-top: 1px solid #1e2a3a; margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="logo">🛡️ CyberArmor<span>SECURITY INTELLIGENCE PLATFORM</span></div>
+  </div>
+
+  <div class="alert-card severity-{{ threat.severity }}">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+      <span class="badge badge-{{ threat.severity }}">{{ threat.severity }}</span>
+      <span class="badge" style="background:rgba(100,116,139,0.15);color:#94a3b8;border:1px solid rgba(100,116,139,0.3);">
+        {{ threat.get_threat_type_display }}
+      </span>
+    </div>
+
+    <h2>Security Threat Detected</h2>
+    <p class="meta">
+      Detected {{ threat.detected_at|date:"N j, Y — H:i" }} UTC
+      {% if node %} on <strong>{{ node.name }}</strong>{% endif %}
+    </p>
+
+    <hr>
+
+    <div class="detail-grid">
+      <span class="detail-label">Threat ID</span>
+      <span class="detail-value">#{{ threat.id }}</span>
+
+      <span class="detail-label">Type</span>
+      <span class="detail-value">{{ threat.get_threat_type_display }}</span>
+
+      <span class="detail-label">Severity</span>
+      <span class="detail-value">{{ threat.severity|upper }}</span>
+
+      <span class="detail-label">Source IP</span>
+      <span class="detail-value">{{ threat.source_ip|default:"Unknown" }}</span>
+
+      {% if threat.source_country %}
+      <span class="detail-label">Country</span>
+      <span class="detail-value">{{ threat.source_country }}</span>
+      {% endif %}
+
+      {% if threat.target_url %}
+      <span class="detail-label">Target</span>
+      <span class="detail-value">{{ threat.target_url }}</span>
+      {% endif %}
+
+      <span class="detail-label">Method</span>
+      <span class="detail-value">{{ threat.request_method|default:"—" }}</span>
+
+      <span class="detail-label">Confidence</span>
+      <span class="detail-value">{{ threat.confidence_score|floatformat:0 }}%</span>
+
+      {% if threat.mitre_attack_technique %}
+      <span class="detail-label">MITRE ATT&CK</span>
+      <span class="detail-value">{{ threat.mitre_attack_technique }}</span>
+      {% endif %}
+    </div>
+
+    {% if threat.description %}
+    <hr>
+    <p style="font-size:13px; color:#94a3b8; line-height:1.6; margin:0;">{{ threat.description }}</p>
+    {% endif %}
+
+    {% if threat.recommended_action %}
+    <div class="action-box">
+      <div class="action-title">⚡ Recommended Action</div>
+      <div class="action-text">{{ threat.recommended_action }}</div>
+    </div>
+    {% endif %}
+
+    <div style="text-align:center;">
+      <a href="{{ dashboard_url }}/threats" class="btn">View in Dashboard →</a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>This alert was sent by CyberArmor · You received this because you have alerts enabled.</p>
+    <p style="margin-top:4px;">To manage your alert preferences, visit Settings in your dashboard.</p>
+  </div>
+</div>
+</body>
+</html>

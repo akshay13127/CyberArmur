@@ -1,0 +1,825 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | CyberArmour Admin{% endblock %}
+{% load static %}
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+    <div style="width:36px;height:36px;background:linear-gradient(135deg,#00d4ff,#a855f7);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2L18 6V10C18 14.4 14.5 18.6 10 19C5.5 18.6 2 14.4 2 10V6L10 2Z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M7 10L9 12L13 8" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:700;color:#fff;letter-spacing:-.3px;line-height:1.2;">CyberArmour</div>
+      <div style="font-size:10px;color:#00d4ff;letter-spacing:2px;font-family:'IBM Plex Mono',monospace;">ADMIN PANEL</div>
+    </div>
+  </a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ───────────────────────────────────────── */
+:root {
+  --bg:      #0a0d14;
+  --bg2:     #0f1420;
+  --bg3:     #141926;
+  --bg4:     #1a2030;
+  --border:  #1e2a3a;
+  --border2: #263345;
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+  --accent:  #00d4ff;
+  --green:   #00a86b;
+  --red:     #ff4444;
+  --orange:  #ff8800;
+  --purple:  #a855f7;
+  --sans:    'Space Grotesk', sans-serif;
+  --mono:    'IBM Plex Mono', monospace;
+}
+
+/* ── Body & Base ─────────────────────────────────────────────── */
+html, body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: var(--sans) !important;
+  font-size: 14px !important;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,.01) 2px, rgba(0,212,255,.01) 4px);
+  pointer-events: none; z-index: 9999;
+}
+
+/* ── Header ──────────────────────────────────────────────────── */
+#header {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 0 20px !important;
+  height: 60px !important;
+  display: flex !important;
+  align-items: center !important;
+  box-shadow: none !important;
+}
+
+#header a, #header a:link, #header a:visited {
+  color: var(--text) !important;
+  text-decoration: none !important;
+}
+
+/* User tools (top right) */
+#user-tools {
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  color: var(--muted) !important;
+}
+#user-tools a {
+  color: var(--accent) !important;
+}
+#user-tools a:hover {
+  color: #fff !important;
+}
+
+/* ── Navigation / Sidebar ────────────────────────────────────── */
+#nav-sidebar {
+  background: var(--bg2) !important;
+  border-right: 1px solid var(--border) !important;
+  min-width: 240px !important;
+}
+
+.toggle-nav-sidebar {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+}
+
+/* App headings in sidebar - styled via caption selector below */
+
+
+#nav-sidebar .module caption,
+#nav-sidebar .current-app .module caption {
+  background: var(--bg4) !important;
+  color: var(--accent) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 8px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+#nav-sidebar .model-link,
+#nav-sidebar a {
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  padding: 7px 14px !important;
+  display: block !important;
+  transition: all .15s !important;
+  border-left: 2px solid transparent !important;
+}
+
+#nav-sidebar a:hover,
+#nav-sidebar .model-link:hover {
+  color: var(--text) !important;
+  background: rgba(0,212,255,.05) !important;
+}
+
+#nav-sidebar .current-model a,
+#nav-sidebar a.selected {
+  color: var(--accent) !important;
+  background: rgba(0,212,255,.08) !important;
+  border-left-color: var(--accent) !important;
+}
+
+/* ── Content area ────────────────────────────────────────────── */
+#content {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+#content-main {
+  background: var(--bg) !important;
+}
+
+/* Breadcrumbs */
+div.breadcrumbs {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 10px 20px !important;
+  font-size: 12px !important;
+  color: var(--muted) !important;
+}
+div.breadcrumbs a {
+  color: var(--accent) !important;
+}
+
+/* Page title */
+#content h1 {
+  color: #fff !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.5px !important;
+  margin-bottom: 20px !important;
+}
+
+/* ── Modules / Cards ─────────────────────────────────────────── */
+.module {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  margin-bottom: 20px !important;
+}
+
+.module h2, .module caption {
+  background: var(--bg3) !important;
+  color: var(--accent) !important;
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 10px 16px !important;
+  border-bottom: 1px solid var(--border) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Dashboard index cards ───────────────────────────────────── */
+#content-main .app-cyberarmor_accounts .section,
+#content-main .module .section,
+.app-index .module td {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 8px 14px !important;
+}
+
+/* ── Change list (Table) ─────────────────────────────────────── */
+#changelist {
+  background: var(--bg) !important;
+}
+
+#changelist-filter {
+  background: var(--bg2) !important;
+  border-left: 1px solid var(--border) !important;
+  padding: 16px !important;
+  border-radius: 0 12px 12px 0 !important;
+}
+
+#changelist-filter h2 {
+  background: var(--bg3) !important;
+  color: var(--accent) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 8px 12px !important;
+  border-radius: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+#changelist-filter h3 {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  font-family: var(--mono) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  margin: 12px 0 6px !important;
+  border-top: 1px solid var(--border) !important;
+  padding-top: 10px !important;
+}
+
+#changelist-filter ul {
+  list-style: none !important;
+  padding: 0 !important;
+}
+
+#changelist-filter li {
+  padding: 3px 0 !important;
+}
+
+#changelist-filter a {
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  text-decoration: none !important;
+  display: block !important;
+  padding: 4px 8px !important;
+  border-radius: 5px !important;
+  transition: all .15s !important;
+}
+
+#changelist-filter a:hover {
+  color: var(--text) !important;
+  background: rgba(0,212,255,.06) !important;
+}
+
+#changelist-filter li.selected a {
+  color: var(--accent) !important;
+  background: rgba(0,212,255,.1) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Table ───────────────────────────────────────────────────── */
+#result_list {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+#result_list thead th {
+  background: var(--bg3) !important;
+  color: var(--muted) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-right: none !important;
+  white-space: nowrap !important;
+}
+
+#result_list thead th a {
+  color: var(--muted) !important;
+  text-decoration: none !important;
+}
+
+#result_list thead th a:hover,
+#result_list thead th.sorted a {
+  color: var(--accent) !important;
+}
+
+#result_list thead th.sorted {
+  background: rgba(0,212,255,.06) !important;
+}
+
+/* Sort arrows */
+#result_list thead th.sorted .text span.small {
+  color: var(--accent) !important;
+}
+
+#result_list tbody tr {
+  border-bottom: 1px solid var(--border) !important;
+  transition: background .1s !important;
+}
+
+#result_list tbody tr:hover {
+  background: var(--bg3) !important;
+}
+
+#result_list tbody tr:last-child {
+  border-bottom: none !important;
+}
+
+#result_list td {
+  padding: 10px 14px !important;
+  color: var(--text) !important;
+  border: none !important;
+  vertical-align: middle !important;
+}
+
+#result_list td a {
+  color: var(--accent) !important;
+  text-decoration: none !important;
+}
+
+#result_list td a:hover {
+  color: #fff !important;
+  text-decoration: underline !important;
+}
+
+/* Row select checkbox */
+#result_list td input[type="checkbox"],
+#result_list th input[type="checkbox"] {
+  accent-color: var(--accent) !important;
+}
+
+/* Action checkbox column */
+.action-checkbox {
+  width: 30px !important;
+  text-align: center !important;
+}
+
+/* ── Pagination ──────────────────────────────────────────────── */
+.paginator {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  padding: 10px 16px !important;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  margin-top: 16px !important;
+}
+
+.paginator a, .paginator a:link, .paginator a:visited {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  color: var(--text) !important;
+  text-decoration: none !important;
+  transition: all .15s !important;
+}
+
+.paginator a:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.paginator .this-page {
+  background: rgba(0,212,255,.15) !important;
+  border: 1px solid rgba(0,212,255,.3) !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+/* ── Search bar ──────────────────────────────────────────────── */
+#toolbar {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  padding: 12px 16px !important;
+  margin-bottom: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+#searchbar {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 8px !important;
+  padding: 8px 14px !important;
+  color: var(--text) !important;
+  font-size: 13px !important;
+  font-family: var(--sans) !important;
+  outline: none !important;
+  transition: border-color .15s !important;
+  flex: 1 !important;
+}
+
+#searchbar:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(0,212,255,.1) !important;
+}
+
+#changelist-search input[type="submit"],
+.searchbar input[type="submit"] {
+  background: var(--accent) !important;
+  color: #0a0d14 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  font-family: var(--sans) !important;
+}
+
+/* ── Actions bar ─────────────────────────────────────────────── */
+.actions {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  margin-bottom: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.actions select {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 7px !important;
+  color: var(--text) !important;
+  padding: 6px 10px !important;
+  font-family: var(--sans) !important;
+  outline: none !important;
+}
+
+.actions button, .actions input[type="submit"] {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 7px !important;
+  color: var(--text) !important;
+  padding: 6px 14px !important;
+  cursor: pointer !important;
+  font-family: var(--sans) !important;
+  transition: all .15s !important;
+}
+
+.actions button:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+/* ── Forms (add/change) ──────────────────────────────────────── */
+.form-row {
+  border-bottom: 1px solid var(--border) !important;
+  padding: 12px 16px !important;
+  background: var(--bg2) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.form-row:last-child {
+  border-bottom: none !important;
+}
+
+.form-row label {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  font-family: var(--mono) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  font-weight: 500 !important;
+}
+
+.form-row input[type="text"],
+.form-row input[type="email"],
+.form-row input[type="password"],
+.form-row input[type="number"],
+.form-row input[type="url"],
+.form-row textarea,
+.form-row select,
+.vTextField, .vURLField,
+.aligned label + div,
+.aligned .form-row input,
+.aligned .form-row select,
+.aligned .form-row textarea {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 8px !important;
+  color: var(--text) !important;
+  padding: 8px 12px !important;
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  outline: none !important;
+  transition: border-color .15s !important;
+}
+
+input[type="text"]:focus, input[type="email"]:focus,
+input[type="password"]:focus, input[type="number"]:focus,
+textarea:focus, select:focus, .vTextField:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(0,212,255,.1) !important;
+}
+
+/* Fieldsets */
+fieldset {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  overflow: hidden !important;
+}
+
+fieldset h2, fieldset legend {
+  background: var(--bg3) !important;
+  color: var(--accent) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 10px 16px !important;
+  border-bottom: 1px solid var(--border) !important;
+  width: 100% !important;
+  display: block !important;
+}
+
+/* Collapsible fieldsets */
+fieldset.collapse h2 a,
+fieldset.collapsed h2 a {
+  color: var(--accent) !important;
+}
+
+/* ── Submit row (Save buttons) ───────────────────────────────── */
+.submit-row {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  gap: 10px !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+}
+
+.submit-row input[type="submit"],
+.submit-row button {
+  border-radius: 8px !important;
+  padding: 9px 20px !important;
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  border: none !important;
+  transition: all .15s !important;
+}
+
+input[name="_save"] {
+  background: var(--accent) !important;
+  color: #0a0d14 !important;
+}
+
+input[name="_addanother"] {
+  background: var(--green) !important;
+  color: #fff !important;
+}
+
+input[name="_continue"] {
+  background: var(--bg3) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border2) !important;
+}
+
+.deletelink, .deletelink-box a {
+  background: rgba(255,68,68,.15) !important;
+  color: var(--red) !important;
+  border: 1px solid rgba(255,68,68,.3) !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+}
+
+/* ── Inline admin ────────────────────────────────────────────── */
+.inline-group {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  margin-bottom: 20px !important;
+}
+
+.inline-group h2 {
+  background: var(--bg3) !important;
+  color: var(--accent) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 2px !important;
+  padding: 10px 16px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.tabular.inline-related thead th {
+  background: var(--bg4) !important;
+  color: var(--muted) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  padding: 8px 10px !important;
+  border-bottom: 1px solid var(--border) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+
+.tabular.inline-related td {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  padding: 8px 10px !important;
+}
+
+/* ── Messages / Alerts ───────────────────────────────────────── */
+ul.messagelist {
+  margin: 0 0 16px 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+ul.messagelist li {
+  padding: 12px 16px !important;
+  border-radius: 8px !important;
+  margin-bottom: 8px !important;
+  font-size: 13px !important;
+}
+
+ul.messagelist li.success {
+  background: rgba(0,168,107,.12) !important;
+  border: 1px solid rgba(0,168,107,.3) !important;
+  color: #00ff88 !important;
+}
+
+ul.messagelist li.warning {
+  background: rgba(255,136,0,.12) !important;
+  border: 1px solid rgba(255,136,0,.3) !important;
+  color: var(--orange) !important;
+}
+
+ul.messagelist li.error {
+  background: rgba(255,68,68,.12) !important;
+  border: 1px solid rgba(255,68,68,.3) !important;
+  color: var(--red) !important;
+}
+
+/* ── Error messages on forms ─────────────────────────────────── */
+.errornote, .errorlist {
+  background: rgba(255,68,68,.1) !important;
+  border: 1px solid rgba(255,68,68,.3) !important;
+  border-radius: 8px !important;
+  color: var(--red) !important;
+  padding: 10px 14px !important;
+}
+
+/* ── Dashboard index ─────────────────────────────────────────── */
+#content-main .module table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+#content-main .module table td,
+#content-main .module table th {
+  padding: 8px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+
+#content-main .module table th {
+  background: var(--bg4) !important;
+  color: var(--muted) !important;
+  font-family: var(--mono) !important;
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+
+#content-main .module table tr:hover td {
+  background: var(--bg3) !important;
+}
+
+/* ── Popup / Related field widgets ──────────────────────────── */
+.related-widget-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.related-lookup {
+  color: var(--accent) !important;
+}
+
+a.related-lookup:hover, .changelink:hover, .addlink:hover {
+  color: #fff !important;
+}
+
+/* ── Date hierarchy ──────────────────────────────────────────── */
+.xfull {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 10px 16px !important;
+  font-size: 12px !important;
+}
+
+.xfull a { color: var(--accent) !important; }
+
+/* ── Footer ──────────────────────────────────────────────────── */
+#footer {
+  background: var(--bg2) !important;
+  border-top: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  padding: 12px 20px !important;
+  text-align: center !important;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ── Responsive table overflow ───────────────────────────────── */
+#changelist-form { overflow-x: auto; }
+
+/* ── Select2 / Raw ID widgets ────────────────────────────────── */
+.select2-container--admin-autocomplete .select2-selection {
+  background: var(--bg3) !important;
+  border-color: var(--border2) !important;
+  color: var(--text) !important;
+}
+
+/* ── Boolean checkboxes ──────────────────────────────────────── */
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* ── Help text ───────────────────────────────────────────────── */
+.help, p.help {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  margin-top: 4px !important;
+}
+
+/* ── Object action links ─────────────────────────────────────── */
+.object-tools a {
+  background: var(--bg3) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 8px !important;
+  color: var(--text) !important;
+  padding: 6px 14px !important;
+  text-decoration: none !important;
+  font-size: 12px !important;
+  transition: all .15s !important;
+}
+
+.object-tools a:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.object-tools a.addlink {
+  background: rgba(0,212,255,.1) !important;
+  border-color: rgba(0,212,255,.3) !important;
+  color: var(--accent) !important;
+}
+
+/* ── App list on index page ──────────────────────────────────── */
+#content-main > div.module {
+  background: var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  margin-bottom: 20px !important;
+}
+
+/* Stats summary at top of change list */
+#changelist-form p.paginator {
+  font-family: var(--mono) !important;
+  font-size: 12px !important;
+}
+</style>
+{% endblock %}
+
+{% block footer %}
+<div id="footer">
+  <strong style="color:#00d4ff;">CyberArmour</strong>
+  <span style="margin:0 8px;color:#1e2a3a;">·</span>
+  Security Intelligence Platform
+  <span style="margin:0 8px;color:#1e2a3a;">·</span>
+  Admin Panel
+  <span style="margin:0 8px;color:#1e2a3a;">·</span>
+  <span id="admin-clock" style="font-family:'IBM Plex Mono',monospace;color:#64748b;"></span>
+</div>
+<script>
+  (function() {
+    function tick() {
+      var el = document.getElementById('admin-clock');
+      if (el) el.textContent = new Date().toLocaleTimeString('en-US', {hour12: false}) + ' UTC';
+    }
+    tick(); setInterval(tick, 1000);
+  })();
+</script>
+{% endblock %}

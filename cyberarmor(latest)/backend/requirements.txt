@@ -1,0 +1,55 @@
+# ── Django core ───────────────────────────────────────────────────
+Django==5.0.4
+djangorestframework==3.15.1
+django-cors-headers==4.3.1
+djangorestframework-simplejwt==5.3.1
+django-filter==24.2
+drf-spectacular==0.27.2
+
+# ── WSGI / ASGI servers ───────────────────────────────────────────
+gunicorn==22.0.0
+daphne==4.1.2
+
+# ── MySQL ─────────────────────────────────────────────────────────
+mysqlclient==2.2.4
+
+# ── MongoDB (native PyMongo only — djongo removed, incompatible with Django 5) ───
+pymongo==4.7.2
+
+# ── Elasticsearch ─────────────────────────────────────────────────
+elasticsearch==8.13.0
+elasticsearch-dsl==8.13.0
+django-elasticsearch-dsl==8.0
+
+# ── Redis & Celery ────────────────────────────────────────────────
+redis==5.0.4
+celery==5.3.6
+django-celery-beat==2.6.0
+django-celery-results==2.5.1
+flower==2.0.1
+
+# ── WebSockets (Django Channels) ──────────────────────────────────
+channels==4.1.0
+channels-redis==4.2.0
+
+# ── Auth & Security ───────────────────────────────────────────────
+python-dotenv==1.0.1
+cryptography==42.0.7
+PyJWT==2.8.0
+
+# ── Data processing ───────────────────────────────────────────────
+pandas==2.2.2
+numpy==1.26.4
+python-dateutil==2.9.0.post0
+pytz==2024.1
+user-agents==2.2.0
+
+# ── HTTP ──────────────────────────────────────────────────────────
+requests==2.31.0
+httpx==0.27.0
+
+# ── Imaging ───────────────────────────────────────────────────────
+Pillow==10.3.0
+
+# ── Logging ───────────────────────────────────────────────────────
+structlog==24.1.0
